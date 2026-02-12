@@ -1,0 +1,18 @@
+{
+  "name": "personal-sop-docs",
+  "version": "1.0.0",
+  "description": "Personal SOP Docs",
+  "main": "index.js",
+  "scripts": {
+    "docs:dev": "vitepress dev",
+    "docs:build": "vitepress build",
+    "docs:preview": "vitepress preview",
+    "docs:deploy": "sh deploy.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vitepress": "^1.0.0"
+  }
+}

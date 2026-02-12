@@ -1,0 +1,30 @@
+name: Gitee Pages Deploy
+displayName: Gitee Pages 自动部署
+triggers:
+  push:
+    branches:
+      - master
+
+steps:
+  - step: build@nodejs
+    name: 构建 VitePress
+    displayName: 构建 VitePress
+    nodeVersion: 18
+    commands:
+      - npm install -g pnpm
+      - pnpm install
+      - pnpm docs:build
+    artifacts:
+      - name: build_dist
+        path: .vitepress/dist
+
+  - step: publish@pages
+    name: 部署到 Gitee Pages
+    displayName: 部署到 Gitee Pages
+    dependencies:
+      - build@nodejs
+    # Gitee Go 内置的 Pages 部署插件配置
+    # 注意：需要 Gitee Pages 服务已开启
+    input:
+      branch: gh-pages
+      path: .vitepress/dist
