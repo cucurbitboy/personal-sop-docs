@@ -4,9 +4,9 @@ export default defineConfig({
   title: "Personal SOP Docs",
   description: "我的个人SOP知识库与技术笔记",
   
-  // 部署到 Gitee Pages 通常需要设置 base，假设仓库名为 personal-sop-docs
-  // 如果是根路径部署则不需要，这里先注释掉，待用户确认仓库名
-  // base: '/personal-sop-docs/',
+  // 部署到 GitHub Pages 需要设置 base
+  // 假设仓库名为 personal-sop-docs，如果使用自定义域名或根目录部署，请移除此行
+  base: '/personal-sop-docs/',
 
   themeConfig: {
     // 启用本地搜索

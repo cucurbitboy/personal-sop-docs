@@ -9,19 +9,16 @@ pnpm docs:build
 # 进入生成的文件夹
 cd .vitepress/dist
 
-# 放置 .nojekyll 以绕过 Gitee/GitHub 对下划线文件的处理
+# 放置 .nojekyll 以绕过 Jekyll 处理
 touch .nojekyll
 
 git init
 git add -A
 git commit -m 'deploy'
 
-# 部署到 Gitee Pages
-# 请将下面的 <USERNAME> 替换为你的 Gitee 用户名
-# 请将 <REPO> 替换为你的仓库名称
-# git push -f git@gitee.com:<USERNAME>/<REPO>.git master:gh-pages
-
-echo "构建完成！请手动运行 git push 命令推送到远程仓库的 pages 分支。"
-echo "示例: git push -f git@gitee.com:your_name/your_repo.git master:gh-pages"
+# 部署到 GitHub Pages
+# 这里的 remote URL 也可以直接用 origin（如果你在 dist 目录下也配置了 remote，但通常重建目录后没有 remote）
+# 所以直接指定完整的 SSH 地址最稳妥
+git push -f git@github.com:cucurbitboy/personal-sop-docs.git master:gh-pages
 
 cd -
