@@ -1,0 +1,9 @@
+*.md
+node_modules/
+.git/
+.DS_Store
+.vscode/
+.dockerignore
+高考志愿填报/
+test/
+log/

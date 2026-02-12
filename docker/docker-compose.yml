@@ -1,0 +1,155 @@
+version: '3.8'
+
+services:
+  # PostgreSQL 服务
+  postgres:
+    image: postgres:16
+    container_name: pgsql
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_PASSWORD=12345
+      - POSTGRES_USER=pg
+      - POSTGRES_DB=tzyx_db
+    volumes:
+      - ~/pgsql/data:/var/lib/postgresql/data
+      - ~/pgsql/init:/docker-entrypoint-initdb.d
+    restart: always
+    networks:
+      - app_network
+
+  # MySQL 服务
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_db
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=12345
+      # 脚本中为 guset，但 Nacos 配置依赖 mysql_user，此处保留 mysql_user 以确保集成正常
+      - MYSQL_USER=mysql_user
+      - MYSQL_PASSWORD=12345
+      - MYSQL_DATABASE=nestjsrealworld
+    volumes:
+      - ~/mysql/data:/var/lib/mysql
+      - ~/mysql/conf:/etc/mysql/conf.d
+      - ~/mysql/init:/docker-entrypoint-initdb.d
+    command: --default-authentication-plugin=mysql_native_password
+    restart: always
+    networks:
+      - app_network
+
+  # Redis 服务
+  redis:
+    image: redis:7.0
+    container_name: redis_cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - ~/redis/data:/data
+      - ~/redis/conf/redis.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf --appendonly yes --requirepass "12345"
+    restart: always
+    networks:
+      - app_network
+
+  # MinIO 服务
+  minio:
+    image: minio/minio:RELEASE.2024-12-13T22-19-12Z
+    container_name: minio_storage
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    volumes:
+      - ~/minio/data:/data
+    command: server /data --console-address ":9001"
+    restart: always
+    networks:
+      - app_network
+
+  # etcd 服务
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.9
+    container_name: etcd_server
+    ports:
+      - "2379:2379"
+      - "2380:2380"
+    volumes:
+      - ~/etcd/data:/etcd-data
+    command:
+      - /usr/local/bin/etcd
+      - --name=etcd-server
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://etcd:2380
+      - --initial-cluster=etcd-server=http://etcd:2380
+      - --initial-cluster-token=etcd-cluster-1
+      - --initial-cluster-state=new
+    restart: always
+    networks:
+      - app_network
+
+  # Nacos 服务
+  nacos:
+    image: nacos/nacos-server:v2.3.0
+    container_name: nacos_server
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    environment:
+      - MODE=standalone
+      - SPRING_DATASOURCE_PLATFORM=mysql
+      # 使用服务名 mysql 连接数据库
+      - MYSQL_SERVICE_HOST=mysql
+      - MYSQL_SERVICE_PORT=3306
+      - MYSQL_SERVICE_DB_NAME=nacos_config
+      - MYSQL_SERVICE_USER=mysql_user
+      - MYSQL_SERVICE_PASSWORD=12345
+      - "MYSQL_SERVICE_DB_PARAM=characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true"
+    volumes:
+      - ~/nacos/logs:/home/nacos/logs
+    restart: always
+    depends_on:
+      - mysql
+    networks:
+      - app_network
+
+  # RabbitMQ 服务
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq_server
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - ~/rabbitmq/data:/var/lib/rabbitmq
+    restart: always
+    networks:
+      - app_network
+
+  # MongoDB 服务
+  mongodb:
+    image: mongo:7.0
+    container_name: mongodb_db
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=mongoadmin
+      - MONGO_INITDB_ROOT_PASSWORD=12345
+    volumes:
+      - ~/mongodb/data:/data/db
+    restart: always
+    networks:
+      - app_network
+
+networks:
+  app_network:
+    driver: bridge
