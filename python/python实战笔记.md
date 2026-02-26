@@ -1,3 +1,5 @@
+# python实战笔记
+
 ## 项目启动相关
 
 1. python：官方推荐使用始终用 python -m pip安装依赖
@@ -26,7 +28,7 @@ deactivate
 trae-sandbox 'python3 /Users/qinchuan/Documents/person/agent/AI-Course-Generator/backend/test_workflow_parser.py'
 ```
 
-3. 本地多版本python管理：pyenv
+1. 本地多版本python管理：pyenv
 
 ```bash
 # 查看可安装的稳定版本 

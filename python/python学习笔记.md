@@ -1,9 +1,17 @@
-学习文档[阮一峰文档](https://liaoxuefeng.com/books/python/history/index.html)
+# python学习笔记
+
+## 学习文档[阮一峰文档](https://liaoxuefeng.com/books/python/history/index.html)
 
 1. ASCII编码是1个字节，而Unicode编码通常是2个字节。一个字节8个bit表示一个字符，而Unicode编码是16个bit表示一个字符。一个字节最大255（二进制11111111=十进制255），而Unicode编码最大65535（二进制1111111111111111=十进制65535）
    字母【A】用ASCII编码是十进制的65，二进制的01000001。A的Unicode编码是00000000 01000001
    汉字【中】已经超出了ASCII编码的范围，用Unicode编码是十进制的20013，二进制的01001110 00101101
 2. ASCII->Unicode->UTF-8 (UTF-8就会节约空间，如果【A】就是01000001，不会前面补00000000造成空间浪费)。故而在计算机内存中，统一使用Unicode编码，当需要保存到硬盘或者需要传输的时候，就转换为UTF-8编码
+
+### 字符串中常用的字符说明
+
+% 是旧式字符串格式化的操作符
+%s 表示字符串占位符，%d 表示整数，%f 表示浮点数等
+建议新代码使用 f-string（如 f'...{var}...'）代替 % 格式化
 
 ### 数据类型与常用方法速查
 
@@ -184,3 +192,8 @@ def positive_or_zero(x):
     return x if x > 0 else 0
 squared = list(map(positive_or_zero, numbers))
 ```
+
+## 进程
+
+linux/mac创建进程用fork，windows创建进程用multiprocessing模块。
+有了fork调用，一个进程在接到新任务时就可以复制出一个子进程来处理新任务，常见的Apache服务器就是由父进程监听端口，每当有新的http请求时，就fork出子进程来处理新的http请求
