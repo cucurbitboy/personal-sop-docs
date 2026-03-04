@@ -10,7 +10,7 @@ git clone https://github.com/user/demo.git
 cd demo
 python3 -m venv venv        # 创建虚拟环境（推荐）
 source venv/bin/activate    # 激活虚拟环境（Linux/macOS）
-python3 -m pip install -r requirements.txt  # 安装依赖
+python3 -m pip install -r requirements.txt  # 安装依赖(这些依赖只会安装到项目下的venv中)
 # 下载时可以使用国内清华镜像加速：python3 -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple/
 
 # 1. 当第二次进入项目目录直接执行python3 main.py 时，需要先激活虚拟环境, 才能运行项目
@@ -21,11 +21,20 @@ source venv/bin/activate
 #!/bin/bash
 source venv/bin/activate
 python3 main.py
+
+# 3.1 pip freeze查看安装的依赖
+# pip freeze > requirements.txt # 将开发环境用到的依赖导出到requirements.txt文件中
+# 3.2 在新机器上
+# python -m venv .venv
+# source .venv/bin/activate
+# pip install -r requirements.txt
+
 #每次执行脚本 ./start.sh
 # 4. 退出虚拟环境
 deactivate
 # 沙箱运行
-trae-sandbox 'python3 /Users/qinchuan/Documents/person/agent/AI-Course-Generator/backend/test_workflow_parser.py'
+# trae-sandbox 'python3 /Users/qinchuan/Documents/person/agent/AI-Course-Generator/backend/test_workflow_parser.py'
+
 ```
 
 1. 本地多版本python管理：pyenv
@@ -42,6 +51,7 @@ pyenv global 3.13.1
 # 验证是否设置成功
 python --version
 # 输出：Python 3.13.1
+pyenv versions # 列出本地安装的所有版本
 ```
 
 ### pydantic定义模型DTO/VO
