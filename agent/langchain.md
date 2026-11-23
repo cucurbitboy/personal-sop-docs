@@ -1,4 +1,4 @@
-# 优质学习文档与资源推荐
+# LangChain 学习笔记
 
 1. 官方文档（首选，最权威）
 LangChain 官方指南（Python）：<https://python.langchain.com/docs/get_started/introduction>
@@ -111,4 +111,18 @@ ollama purge # 删除所有未使用模型和缓存
 ollama --help # 查看所有命令帮助    
 ollama purge # 删除所有未使用模型和缓存
 ollama --help # 查看所有命令帮助
+```
+
+### LangCahin LCEL类似Unix的管道符
+
+```python
+# 1. 设置提示词模板，2. 调用模型传入模板。3. 输入解析器
+# 传统写法（繁琐）
+  filled_prompt = prompt.format(topic="LangChain中的Agent概念")
+  raw_response = llm.invoke(filled_prompt)
+  response = StrOutputParser().parse(raw_response)
+
+  # LCEL写法（简洁）
+  chain = prompt | llm | StrOutputParser()
+  response = chain.invoke({"topic": "LangChain中的Agent概念"})
 ```

@@ -1,6 +1,6 @@
-# RAG学习  (Retrieval-Augmented Generation, 检索增强生成)
+# RAG 与 GraphRAG
 
- 1. token 一个token约等于4个英文字符
+1. token 一个token约等于4个英文字符
  2. Chunking 文本切分，根据token数量切分文本，一般为1024个token。 chunk size 为切分的文本长度， chunk overlap 重叠数量为切分时重叠的token数量。
  3. embedding 文本向量化(数值数组)，将文本转换为向量表示，用于后续的相似度计算。
  4. chromadb 向量数据库(vector database)，用于存储和检索向量表示的文本。

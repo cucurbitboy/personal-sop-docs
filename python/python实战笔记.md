@@ -1,4 +1,4 @@
-# python实战笔记
+# Python 实践笔记
 
 ## 项目启动相关
 
@@ -169,4 +169,129 @@ import pdb; pdb.set_trace()
 # 4. 启动FastAPI时，添加 --debug 参数，即可开启调试模式。
 # 例如：uvicorn main:app --host 0.0.0.0 --port 8000 --debug
 
+```
+
+### python读取.env环境变量
+
+```python
+"""
+配置文件 - 管理环境变量和应用配置
+"""
+import os
+# 使用load_dotenv读取 .env中的配置
+from dotenv import load_dotenv
+
+# 加载环境变量（仅从.env文件，不覆盖系统环境变量）
+load_dotenv(override=False)
+
+class Config:
+    """应用配置类"""
+    
+    # 阿里通义千问API配置 - 仅从环境变量获取
+    DASHSCOPE_API_KEY = os.getenv('DASHSCOPE_API_KEY')
+    # 将方法变为类方法，就可以直接调用不用实例后调用了，如：Config.vailidate_config()
+    @classmethod
+    def validate_config(cls):
+        """验证配置是否完整"""
+        if not cls.DASHSCOPE_API_KEY:
+			#raise 用来主动抛出一个异常（错误）
+            raise ValueError("请设置 DASHSCOPE_API_KEY 环境变量")
+        
+        print("✅ 配置验证通过")
+        return True
+    
+    @classmethod
+    def setup_langsmith(cls):
+        """设置LangSmith环境变量"""
+        if cls.LANGSMITH_API_KEY:
+            # 确保所有LangSmith相关的环境变量都已设置
+            os.environ["LANGCHAIN_API_KEY"] = cls.LANGSMITH_API_KEY
+            
+            # 同时设置LANGSMITH_前缀的变量（如果还没有设置）
+            if not os.getenv("LANGSMITH_API_KEY"):
+                os.environ["LANGSMITH_API_KEY"] = cls.LANGSMITH_API_KEY
+            return True
+        else:
+            print("⚠️ 未设置LANGSMITH_API_KEY或LANGCHAIN_API_KEY，LangSmith功能将不可用")
+            return False
+
+    @classmethod
+    def mask_api_key(cls, api_key: str) -> str:
+        """掩码API密钥用于显示"""
+        if not api_key:
+            return "未设置"
+        if len(api_key) <= 8:
+            return "***"
+        return api_key[:4] + "..." + api_key[-4:] 
+
+```
+
+- 常用内置异常类型详解(抛出异常时使用最具体的类型（如 ValueError 而非 Exception）；自定义异常应继承 Exception 或其子类；)
+
+| 异常 | 使用场景 | 示例 |
+|------|----------|------|
+| `ValueError` | 值类型正确但值不合理 | `int("hello")` → `ValueError` |
+| `TypeError` | 操作或函数应用于不支持的类型 | `"a" + 1` → `TypeError` |
+| `KeyError` | 字典中访问不存在的键 | `d = {}; d['missing']` → `KeyError` |
+| `IndexError` | 序列索引超出范围 | `[1,2][5]` → `IndexError` |
+| `FileNotFoundError` | 尝试打开不存在的文件 | `open('not_exist.txt')` → `FileNotFoundError` |
+| `RuntimeError` | 一般性运行时错误（非上述特定错误） | 多线程/异步中常见 |
+| `Exception` | 所有非系统退出异常的基类 | 不要直接抛出，应使用更具体的子类 |
+
+- 常用装饰器详解(优先使用内置装饰器（如 @property）提升代码可读性；自定义装饰器时记得用 functools.wraps 保留原函数元信息)
+
+| 装饰器 | 作用 | 补充说明与示例 |
+|--------|------|----------------|
+| `@classmethod` | 定义类方法，第一个参数是 `cls`（代表类本身） | 可通过类或实例调用，常用于替代构造函数（工厂方法）<br>```python<br>@classmethod<br>def from_string(cls, data):<br>    return cls(data.split('-'))<br>``` |
+| `@staticmethod` | 定义静态方法，无 `self` 或 `cls` 参数 | 逻辑上属于类，但不依赖类或实例状态<br>```python<br>@staticmethod<br>def is_valid_email(email):<br>    return '@' in email<br>``` |
+| `@property` | 将方法变为只读属性（调用时无需括号） | 实现 getter；配合 `@x.setter` 可实现 setter<br>```python<br>@property<br>def area(self):<br>    return self._radius  2 * 3.14<br>``` |
+| `@abstractmethod` | 定义抽象方法（需配合 `ABC` 使用） | 子类必须实现该方法，否则实例化时报错<br>```python<br>from abc import ABC, abstractmethod<br>class Shape(ABC):<br>    @abstractmethod<br>    def area(self): pass<br>``` |
+| `@functools.lru_cache` | 缓存函数结果（基于参数），避免重复计算 | 非常适合递归、数学计算等场景<br>```python<br>@lru_cache(maxsize=128)<br>def fibonacci(n):<br>    if n < 2: return n<br>    return fibonacci(n-1) + fibonacci(n-2)<br>``` |
+| `@dataclass` | 自动生成 `__init__`, `__repr__`, `__eq__` 等方法 | 减少样板代码，适用于数据载体类<br>```python<br>@dataclass<br>class Point:<br>    x: int<br>    y: int<br># 自动获得 __init__(self, x, y)<br>``` |
+
+### 将项目的根目录（或上层目录）加入模块搜索路径(适用于小脚本、临时。缺点：硬编码、可移植性差、不适合团队协作)
+
+```python
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 1. __file__
+# 表示当前 Python 脚本的文件相对路径（如 ./src/main.py）。
+# 2. os.path.abspath(__file__)
+# 将 __file__ 转换为绝对路径。
+# 例如：/home/user/project/src/main.py
+# 3. os.path.dirname(...)（第一次）
+# 获取该文件所在的目录路径。
+# → /home/user/project/src
+# 4. os.path.dirname(...)（第二次）
+# 再取一次父目录，即项目的根目录。
+# → /home/user/project
+# 5. sys.path.append(...)
+# 将这个根目录添加到 Python 的模块搜索路径中。
+
+# 因而通常我们使用以下方式加入搜索模块
+# 在项目根目录下
+pip install -e .
+```
+
+### self 定义时固定（总是实例本身）
+
+```python
+
+class Person:
+    def __init__(self, name):
+        self.name = name  # self 指向当前实例
+    
+    def greet(self):      # self 是第一个参数
+        print(f"Hello, I'm {self.name}")
+
+p = Person("Alice")
+p.greet()  # 等价于 Person.greet(p) → self = p
+```
+
+### 参数强制转字符串
+
+```python
+if isinstance(v, (str, int, float, bool, type(None))):
+	stringified_kwargs[k] = v
+else:
+	stringified s_kwargs[k] = str(v)
 ```

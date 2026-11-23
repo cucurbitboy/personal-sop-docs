@@ -1,8 +1,8 @@
 # nest.js 专题
+
 中文文档：[https://docs.nestjs.com/](https://docs.nestjs.com/)
 CSDN文档：[小满 nest.js 专题](https://blog.csdn.net/qq1195566313/category_11844396.html?spm=1001.2014.3001.5482)
 他人笔记：[笔记](https://lijing-2008.gitlab.io/coderli-vitepress/backend/nestjs/NestJS%E5%9F%BA%E7%A1%80/1.%E4%B9%9D%E5%A4%A7%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5.html)
-
 
 ```bash
 # 安装 nestjs  cli
@@ -11,9 +11,10 @@ nest --help // 查看 nestjs  cli 帮助文档
 // eg: nest generate module use // 生成 use 模块
 ```
 
-### npx nest generate
+## npx nest generate
+
 nest g resource user --no-spec // 生成 user CRUD模块，不生成 spec 文件
-nest g dto user // 生成 user dto 模块   
+nest g dto user // 生成 user dto 模块  
 nest g vo user // 生成 user vo 模块
 nest g dto user/update // 生成 user update dto 模块
 nest g guard user // 生成 user guard 模块
@@ -22,6 +23,7 @@ nest g decorator serialize-options --flat // 生成 serialize-options 自定义�
 nest g interceptor class-serializer --flat --no-spec // 生成 class-serializer 自定义拦截器模块
 
 ### dto
+
 这时候可以用 @nestjs/mapped-types 的 PartialType、PickType、OmitType、IntersectionType 来避免重复。
 PickType 是从已有 dto 类型中取某个字段。
 OmitType 是从已有 dto 类型中去掉某个字段。
@@ -42,10 +44,15 @@ export class UpdateAaaDto extends IntersectionType(
 ```
 
 ### vo
+
 nest 里可以直接复用 entity 作为 vo。以下方法作用可以直接new class (VO) 并赋值。不需要手动一个个赋值。
+
+```javascript
 constructor(partial: Partial<UserVo>) {
     Object.assign(this, partial);
 }
+```
+
 在controller中接受request用dto，然后在service中用vo返回。
 
 ```javascript
@@ -63,6 +70,7 @@ swagger 的 @ApiResponse 也完全可以用 entity 来代替 vo，在想排除�
 ```
 
 ### 87. 手写序列化Entity 拦截器：Metadata 反射机制 的应用实例。装饰器负责“存”，拦截器负责“取”和“用”。
+
 ```javascript
 // 生产者： 存（装饰器nest g decorator serialize-options ）
 export const CLASS_SERIALIZER_OPTIONS = 'class_serializer:options';
@@ -92,6 +100,7 @@ protected getContextOptions(
 ```
 
 ### 全局变量config
+
 nestjs 里可以用 @nestjs/config 来管理全局变量, 封装配置
 ```bash
 # 安装 @nestjs/config 模块
@@ -105,11 +114,16 @@ ConfigModule.forRoot({
 # 如果你用到了 .env 文件或者 yaml 等文件来配置，需要在 nest-cli.json 里配置下 assets 和 watchAssets 。
 
 ```
+
 ### typeORM 管理数据
+
 ```bash
 # 1. 安装 typeORM 模块
 npm install @nestjs/typeorm typeorm mysql2
-# 2. 配置 typeORM (nest g module typeorm)
+```
+
+**2. 配置 typeORM**（`nest g module typeorm`）
+
 ```javascript
 import { TypeOrmModule } from '@nestjs/typeorm';
 TypeOrmModule.forRoot({
@@ -122,7 +136,10 @@ TypeOrmModule.forRoot({
     entities: [__dirname + '/**/*.entity{.ts,.js}'],
     synchronize: true,
 }),
-# 3. 配置 entity (nest g entity user)
+```
+
+**3. 配置 entity**（`nest g entity user`）
+
 ```javascript
 import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
@@ -137,7 +154,10 @@ export class User {
     @Column()
     age: number;
 }
-# 4. 配置 repository 或者EntityManager
+```
+
+**4. 配置 repository 或者 EntityManager**
+
 ```javascript
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
@@ -148,14 +168,17 @@ export class UserService {
         private userRepository: Repository<User>,
     ) {}
 }
-# import { InjectEntityManager } from '@nestjs/typeorm';
-# export class UserService {
-#     constructor(
-#         @InjectEntityManager()
-#         private entityManager: EntityManager,
-#     ) {}
-# }
-# 5. 配置 service (nest g service user)
+// import { InjectEntityManager } from '@nestjs/typeorm';
+// export class UserService {
+//     constructor(
+//         @InjectEntityManager()
+//         private entityManager: EntityManager,
+//     ) {}
+// }
+```
+
+**5. 配置 service**（`nest g service user`）
+
 ```javascript
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -173,7 +196,10 @@ export class UserService {
         return this.userRepository.find();
     }
 }
-6. 配置 controller
+```
+
+**6. 配置 controller**
+
 ```javascript
 import { Controller, Get } from '@nestjs/common';
 import { UserService } from './user.service';
@@ -188,7 +214,9 @@ export class UserController {
     }
 }
 ```
+
 ### redis 缓存
+
 ```javascript
 # 安装 redis 模块
 npm install @nestjs/redis redis
@@ -239,6 +267,7 @@ export class RedisService {
 ```
 
 ### SSE
+
 ```javascript
 // 后端采用 @sse装饰器标识请求方法，采用observer.next 返回数据
 @Sse('stream2')
@@ -256,6 +285,7 @@ return new Observable((observer) => {
 ```
 
 ### minio 存储
+
 ```javascript
 // # 1. 安装 minio 模块
 // npm install @nestjs/minio minio
@@ -310,8 +340,8 @@ export class MinioService {
   }
 ```
 
-
 ### 大文件下载
+
 ```javascript
 // 1. 正常下载：通过node的fs模块readFileSync读取文件，通过header指定文件名，Content-Disposition表示返回的【内联】预览还是【附件】下载（response.headers.Content-Length: 1234, 表示附件大小也表示下载完了）
 @Header('Content-Disposition', `attachment; filename="guang.json"`)
@@ -337,13 +367,14 @@ download3() {
 ```
 
 ### Excel导入导出
+
 <!-- 1.  采用npm install --save exceljs
 2. workbook（工作簿） > worksheet（工作表） > row（行） > cell（列）这样的层级关系。
 new Workbook().xlsx.redaFile('./data.xlsx').eachSheel((sheel, index)=>{sheet.each.Row().eachCell()})
 3. sheet.getSheetValues()可以直接拿到值，addWorkSheet() addRows()等添加方法 -->
 
-
 ### 国际化
+
 1. nest 里我们用 nestjs-i18n 这个包，在 AppModule 里引入 I18nModule，指定资源包的路径，resolver（取 lang 配置的方式）
 ```javascript
 @Module({
@@ -384,14 +415,17 @@ new Workbook().xlsx.redaFile('./data.xlsx').eachSheel((sheel, index)=>{sheet.eac
 // curl -H "Cookie: lang=zh" http://localhost:3000/
 ```
 
-# 从111～139 会议项目
+## 从111～139 会议项目
 
-### 微服务架构 
+### 微服务架构
+
 ```javascript
 1. 微服务间通过TCP通信，使用  @nestjs/microservices 包
 2. 子服务 @MessagePattern 声明的方法，主服务要用 send 方法调用（会有回调返回）。而 微服务使用 @EventPattern 声明的方法，嗲用要用 emit 方法调用（单项通知，无回调）
 ```
+
 ### Monorepo 管理微服务
+
 ```javascript
 nest g app project-name //项目就会变成monorepo，在apps下保存多个nest应用（）
 nest g lib project-common // 创建 library 多个项目可能有公共代码，library 保存在 libs 目录下，和 apps 一样可以有多个

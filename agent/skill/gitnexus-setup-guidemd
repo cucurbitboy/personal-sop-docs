@@ -1,0 +1,191 @@
+# GitNexus 安装与使用笔记
+
+> 记录于 2026-06-30，基于 spirit-fox-server 项目实战
+
+---
+
+## 一、GitNexus 是什么
+
+把任意代码仓库索引成**知识图谱**（每个依赖、调用链、执行流），通过 **MCP（Model Context Protocol）** 暴露给 AI 代码助手（Claude Code / Cursor / Codex 等）。
+
+**核心价值**：让 AI 不再"半瞎"地改代码——改某个方法前，先看清谁调用它、它在哪些执行流里出现、影响半径多大。
+
+**两种用法**：
+- **CLI + MCP**（本笔记的方式）：本地索引 + Claude Code 集成，数据完全本地
+- **Web UI**：浏览器在线分析，无需安装，但有规模限制
+
+---
+
+## 二、环境准备
+
+### 2.1 前置条件
+
+- Node.js 18+（实战环境是 v22.22.0）
+- npm 已配置好
+
+### 2.2 解决 zsh 下 `command not found: npx` 问题
+
+**根因**：nvm 用了懒加载（lazy loading），新开 zsh 窗口时 `node/npm/npx` 还没被加载。
+
+**临时方案**（当前会话立即可用）：
+
+```bash
+source $(brew --prefix nvm)/nvm.sh
+```
+
+**永久方案**：编辑 `~/.zshrc`，在文件末尾追加：
+
+```bash
+# npx lazy loading (for GitNexus and other npx tools)
+npx() {
+  unset -f nvm node npm npx
+  source $(brew --prefix nvm)/nvm.sh
+  npx "$@"
+}
+```
+
+然后 `source ~/.zshrc` 重新加载。
+
+---
+
+## 三、安装步骤
+
+### 3.1 全局安装 GitNexus CLI
+
+```bash
+npm install -g gitnexus@latest
+```
+
+安装成功后 `gitnexus` 命令全局可用，路径示例：
+`/Users/qinchuan/.nvm/versions/node/v22.22.0/bin/gitnexus`
+
+> **可选优化**：如果嫌安装慢或没装 C++ 工具链，加环境变量跳过可选语法解析（Dart/Proto/Swift/Kotlin）：
+> ```bash
+> GITNEXUS_SKIP_OPTIONAL_GRAMMARS=1 npm install -g gitnexus@latest
+> ```
+
+### 3.2 索引项目（核心命令）
+
+在项目根目录执行：
+
+```bash
+cd /path/to/your/project
+gitnexus analyze
+```
+
+**这一条命令做了 4 件事**：
+
+1. ✅ 用 tree-sitter 解析所有源码，构建知识图谱
+2. ✅ 把图谱存到本地数据库 `.gitnexus/lbug`
+3. ✅ 自动注册 MCP 服务到 `~/.claude.json`
+4. ✅ 在项目 `.claude/skills/gitnexus/` 安装 6 个 Agent 技能
+5. ✅ 生成 `AGENTS.md`（Agent 上下文规则文件）
+
+**spirit-fox-server 索引结果**：6684 个符号 / 13085 个关系 / 300 条执行流，数据库 ~66MB。
+
+### 3.3 重启 Claude Code（必须）
+
+MCP 服务在会话启动时加载。**安装后必须重启 Claude Code**：
+
+```
+退出当前会话（/exit 或 Ctrl+C 两次），重新进入
+```
+
+### 3.4 验证安装
+
+重启后执行 `/mcp`，应该看到 `gitnexus` 状态为 connected。
+
+或手动检查关键文件：
+
+```bash
+ls .gitnexus/                       # lbug, meta.json, run.cjs 等
+ls .claude/skills/gitnexus/         # 6 个 skills 子目录
+cat AGENTS.md | head -5             # 看到 # GitNexus — Code Intelligence
+grep -A2 '"gitnexus"' ~/.claude.json   # MCP 配置
+```
+
+---
+
+## 四、生成的文件清单
+
+| 路径 | 作用 | 是否提交 git |
+|---|---|---|
+| `.gitnexus/lbug` | 知识图谱数据库（LadybugDB） | ❌ 不提交 |
+| `.gitnexus/meta.json` | 索引元数据 | ❌ 不提交 |
+| `.gitnexus/parse-cache/` | 解析缓存 | ❌ 不提交 |
+| `.gitnexus/run.cjs` | 本地 runner（避免 npx 依赖） | ❌ 不提交 |
+| `.gitnexus/.gitignore` | gitnexus 自动生成 | ❌ 不提交 |
+| `AGENTS.md` | AI Agent 行为规则 | ✅ 可提交 |
+| `.claude/skills/gitnexus/` | 6 个技能定义 | ✅ 可提交 |
+
+`.gitnexus/.gitignore` 是 gitnexus 自动生成的（内容为 `*`），整个目录会被 git 忽略，无需手动配置。
+
+---
+
+## 五、核心 MCP 工具（重启后可用）
+
+| 工具 | 用途 | 示例 |
+|---|---|---|
+| `query` | 按概念找代码（比 grep 精准） | `query({query: "线索分配"})` |
+| `context` | 拿某符号的完整上下文 | `context({name: "ClueLibraryServiceImpl"})` |
+| `impact` | 评估改动影响半径 | `impact({target: "allocate", direction: "upstream"})` |
+| `detect_changes` | 检查实际改了哪些符号 | `detect_changes({scope: "compare", base_ref: "master"})` |
+| `rename` | 基于调用图的智能重命名 | `rename({from: "oldName", to: "newName"})` |
+
+---
+
+## 六、日常工作流
+
+### 6.1 改代码前
+
+1. 找入口：`query({query: "你的需求关键词"})`
+2. 看上下文：`context({name: "目标方法名"})`
+3. **改之前必做**：`impact({target: "目标符号"})`
+   - 看到 HIGH/CRITICAL 风险要先和团队/用户确认
+
+### 6.2 提交前
+
+```
+detect_changes({scope: "compare", base_ref: "master"})
+```
+
+确认本次改动只触及预期符号、没有意外波及其他执行流。
+
+### 6.3 索引过期了怎么办
+
+代码改动较大后，知识图谱会"过时"。两种刷新方式：
+
+```bash
+# 方式 1：用本地 runner（推荐，不依赖 npx）
+node .gitnexus/run.cjs analyze
+
+# 方式 2：用 gitnexus 命令
+gitnexus analyze
+```
+
+Claude Code 的 PostToolUse hook 会在 git commit 后自动提示你索引过期。
+
+---
+
+## 七、踩过的坑
+
+### 坑 1：zsh 下 `command not found: npx`
+
+见 §2.2，nvm 懒加载导致。
+
+### 坑 2：以为 MCP 没装上
+
+`gitnexus analyze` 输出停在 `0% Initializing...` 看起来卡住了，实际上**已经完成了**——所有文件都生成了，MCP 也注册到 `~/.claude.json` 了。**检查文件系统而不是看终端进度条**。
+
+### 坑 3：装完不重启 Claude Code 没用
+
+MCP 服务在会话启动时加载，**必须重启才能用**。`/mcp` 是验证手段。
+
+---
+
+## 八、参考资料
+
+- 项目主页：https://github.com/abhigyanpatwari/GitNexus
+- 全局 MCP 配置文件：`~/.claude.json` 的 `mcpServers.gitnexus` 节点
+- 项目级配置：本项目无（用全局即可）
+- Agent 上下文规则：`/Users/qinchuan/Documents/person/other/spirit-fox-server/AGENTS.md`

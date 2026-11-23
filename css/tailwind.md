@@ -1,4 +1,6 @@
-# Tailwind 的核心哲学是：不复用 class，复用样式
+# Tailwind CSS 与样式组织
+
+Tailwind 的核心哲学是：不复用 class，复用样式
 
 ## BEM 命名模式
 
@@ -100,7 +102,6 @@ function GoodButton() {
 2. 配置好自己的设计系统：别用默认配置，根据项目需求配一套自己的tailwind.config.js
 
     ```js
-
 
     ```
 

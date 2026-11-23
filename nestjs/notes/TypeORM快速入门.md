@@ -67,6 +67,7 @@ await userRepository.insert({
 ### 3. 更新 (Update)
 
 #### 使用 `save` (会先 SELECT 检查是否存在)
+
 ```typescript
 const user = await userRepository.findOneBy({ id: 1 });
 user.firstName = "Updated Name";
@@ -74,6 +75,7 @@ await userRepository.save(user);
 ```
 
 #### 使用 `update` (直接执行 UPDATE 语句)
+
 ```typescript
 // 将 id 为 1 的用户名字修改为 "Rogue"
 await userRepository.update(1, { firstName: "Rogue" });
@@ -85,6 +87,7 @@ await userRepository.update({ lastName: "Saw" }, { isActive: false });
 ### 4. 删除 (Delete / Remove)
 
 #### 使用 `delete` (通过 id 或条件删除，直接执行 DELETE 语句)
+
 ```typescript
 // 删除 id 为 1 的记录
 await userRepository.delete(1);
@@ -94,6 +97,7 @@ await userRepository.delete({ lastName: "Saw" });
 ```
 
 #### 使用 `remove` (通过实体对象删除，会触发 hooks)
+
 ```typescript
 const user = await userRepository.findOneBy({ id: 1 });
 await userRepository.remove(user);
@@ -102,6 +106,7 @@ await userRepository.remove(user);
 ### 5. 查询 (Find)
 
 #### `find`: 查找多条
+
 ```typescript
 const users = await userRepository.find({
   where: {
@@ -116,6 +121,7 @@ const users = await userRepository.find({
 ```
 
 #### `findBy`: 简便查询
+
 ```typescript
 const users = await userRepository.findBy({
   firstName: "Timber",
@@ -124,6 +130,7 @@ const users = await userRepository.findBy({
 ```
 
 #### `findOne`: 查找单条
+
 ```typescript
 const user = await userRepository.findOne({
   where: { id: 1 },
@@ -131,11 +138,13 @@ const user = await userRepository.findOne({
 ```
 
 #### `findOneBy`: 简便查找单条
+
 ```typescript
 const user = await userRepository.findOneBy({ id: 1 });
 ```
 
 #### `findOneOrFail`: 找不到抛异常
+
 ```typescript
 try {
   const user = await userRepository.findOneOrFail({ where: { id: 999 } });
@@ -145,6 +154,7 @@ try {
 ```
 
 #### `findAndCount`: 分页常用
+
 ```typescript
 const [users, total] = await userRepository.findAndCount({
   where: { isActive: true },

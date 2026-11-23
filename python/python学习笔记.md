@@ -1,4 +1,4 @@
-# python学习笔记
+# Python 学习笔记
 
 ## 学习文档[阮一峰文档](https://liaoxuefeng.com/books/python/history/index.html)
 
@@ -27,7 +27,7 @@
 | bool      | `flag = True`            | `__int__()` 转 0/1；`__str__()` 转 "True"/"False"                                   |
 | list      | `lst = [1,2,3]`          | `append()` 追加；`pop()` 弹出；`sort()` 排序；`reverse()` 反转；`count()` 计数      |
 | tuple     | `t = (1,2,3)`            | `count()` 计数；`index()` 索引；不可变，无增删改方法                                |
-| dict      | `d = {"k":1}`            | `get()` 安全取值；`keys()` 所有键；`values()` 所有值；`pop()` 删除；`update()` 更新 |
+| dict      | `d = {"k":1}`            | `get(键, 默认值)` 安全取值；`keys()` 所有键；`values()` 所有值；`pop()` 删除；`update()` 更新; `items()所有键值对` |
 | set       | `s = {1,2,3}`            | `add()` 添加；`remove()` 删除；`union()` 并集；`intersection()` 交集                |
 | bytes     | `b = b"abc"`             | `decode()` 转字符串；`hex()` 十六进制；`fromhex()` 十六进制转字节                   |
 | bytearray | `ba = bytearray(b"abc")` | 可变字节序列，支持 `append()`、`insert()`、`extend()` 等                            |
@@ -201,3 +201,467 @@ squared = list(map(positive_or_zero, numbers))
 
 linux/mac创建进程用fork，windows创建进程用multiprocessing模块。
 有了fork调用，一个进程在接到新任务时就可以复制出一个子进程来处理新任务，常见的Apache服务器就是由父进程监听端口，每当有新的http请求时，就fork出子进程来处理新的http请求
+
+## 继承写法Class A(B,C)
+
+```python
+class LLM:
+	# __init__方法构造函数，创建对象时自动调用，相当于类里的静态方法static
+    def __init__(self, model_name):
+        self.model_name = model_name
+    
+    def generate(self, prompt):
+        return f"Base LLM response to: {prompt}"
+
+class QwenLLM(LLM):  # ← 这就是继承！
+    def generate(self, prompt):  # 重写父类方法
+        return f"Qwen says: {prompt.upper()}"
+
+# 使用
+model = QwenLLM("qwen-max")
+print(model.model_name)      # qwen-max （继承自 LLM.__init__）
+print(model.generate("hi"))  # Qwen says: HI （使用子类方法）
+
+# 构造函数需要显式调用父类（如果重写了 __init__）
+class QwenLLM(LLM):
+    def __init__(self, model_name, api_key):
+        super().__init__(model_name)  # ← 必须手动调用父类初始化
+        self.api_key = api_key
+```
+
+## Flask 是一个使用 Python 编写的轻量级 Web 应用框架，常被称为“微框架”（Microframework）
+
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/')
+def hello():
+    return "Hello, Flask!"
+
+if __name__ == '__main__':
+    app.run(debug=True)
+
+## LLMOps（Large Language Model Operations，大语言模型运维）是专门针对大语言模型（LLM）全生命周期管理的一套方法论、工具和最佳实践体系。
+
+## LLMOpus相比MLOps不止处理结构化/半结构化数据，让企业重ERP/CRM装箱LLMOps
+
+## Flask-SQLAlchemy 负责“建”和“用”，而 Flask-Migrate 负责“管”和“改”
+
+```python
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime
+
+app = Flask(__name__)
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///app.db'
+db = SQLAlchemy(app)
+
+# 1. 遵循规范：继承 db.Model，显式定义 __tablename__，使用标准字段类型
+class User(db.Model):
+    __tablename__ = 'users'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f'<User {self.username}>'
+
+# 2. 增删改查 (CRUD) 原生操作示例
+def crud_example():
+    # 【增】
+    new_user = User(username='alice', email='alice@example.com')
+    db.session.add(new_user)
+    db.session.commit()  # 统一采用 db.session 原生方式提交
+
+    # 【查】
+    user = User.query.filter_by(username='alice').first()
+
+    # 【改】
+    if user:
+        user.email = 'new_alice@example.com'
+        db.session.commit()
+
+    # 【删】
+    if user:
+        db.session.delete(user)
+        db.session.commit()
+# read/update查询（Read）只用cls(表示类本身class)在 Flask-SQLAlchemy 中，当你继承 db.Model 时，Flask 会自动为这个模型类注入一个 query 属性（即 User.query）。由于我们在基类中定义了 model = User，所以 cls.model.query 实际上等同于 User.query。这是模型类自带的查询接口，不需要经过底层的 session。
+# add/delte需要db(SQLALchemy数据库会话实例)，你创建/删除了一个普通的 Python 对象（如 User(name="test")），此时它只存在于内存中。你必须显式地告诉 SQLAlchemy 的会话（Session）：“把这个对象加入待提交队列”，因此必须调用 db.session.add(instance)
+# **cls 操作的是对象层面的属性和查询接口，而 db.session 管理的是底层的事务和数据库状态变更。**
+#  架构优化：封装 BaseRepository 减少重复代码 优化 SQLAlchemy 核心类
+class BaseRepository:
+    """
+    通用数据访问层基类
+    封装了 session 的提交与回滚，确保业务逻辑一致性
+    """
+    model = None  # 子类需要指定对应的模型
+
+    @classmethod
+    def save(cls, instance):
+        """统一保存（新增或更新）"""
+        try:
+            db.session.add(instance)
+            db.session.commit()
+            return instance
+        except Exception as e:
+            db.session.rollback()  # 发生异常自动回滚
+            raise e
+
+    @classmethod
+    def delete(cls, instance):
+        """统一删除"""
+        try:
+            db.session.delete(instance)
+            db.session.commit()
+            return True
+        except Exception as e:
+            db.session.rollback()
+            raise e
+
+    @classmethod
+    def get_by_id(cls, id):
+        """根据主键查询"""
+        return cls.model.query.get(id)
+
+# 4. 业务层继承基类，实现极简代码
+class UserRepository(BaseRepository):
+    model = User  # 绑定模型
+
+# 5. 在路由或 Service 中调用，告别重复的 add/commit
+def create_user(username, email):
+    user = User(username=username, email=email)
+    # 一行代码完成保存，无需手动 commit
+    return UserRepository.save(user) 
+	
+	
+	# 6. 使用上下文管理器自动处理事务
+def transfer_funds(from_user, to_user, amount):
+    with db.session.begin():
+        # 在 with 块内，所有数据库操作共享同一个事务
+        from_user.balance -= amount
+        to_user.balance += amount
+        
+        # 无需手动写 db.session.commit()
+        # 如果发生异常，会自动回滚上述两步操作
+```
+
+## Langchain采用Diataxis文档组织哲学：教程、操作指南、参考与解释
+
+## langchain： Models, Prompts, Indexes, Memory, Chains, Agents
+
+```python
+# -u 表示强制升级（upgrade）必须同时安装 langchain 和 langchain-community，否则会报错（例如找不到 ChatPromptTemplate、FAISS 等）
+# pip install -u langchain==0.2.1 langchain-community==0.2.1
+pip install langchain langchain-community langchain-core
+```
+| 包名 | 作用 | 关键说明 |
+|------|------|----------|
+| `langchain-core` | 基础抽象层 | ✅ 最核心的依赖<br>• 提供 `Runnable` 接口（LCEL 的基础）<br>• 定义 `Message`, `PromptValue`, `OutputParser` 等基础类型<br>• 所有其他包都依赖它 |
+| `langchain-community` | 第三方集成包 | ✅ 日常开发最常用的包<br>• 包含：文档加载器（PDF/网页）、文本切分器、向量数据库（Chroma/FAISS）、检索器、工具（Search, Calculator）、聊天模板等<br>• 部分功能已进一步拆为轻量级子包（如 `langchain-openai`），但 `community` 是它们的“聚合入口” |
+| `langchain` | 应用构建层 | ⚠️ 名字易混淆！<br>• 不再是“大而全”的单体包<br>• 此包主要提供：链（Chains）、代理（Agents）、记忆（Memory）的高级封装与默认实现<br>• 实际代码中，它大量 import 自 `langchain-core` 和 `langchain-community` |
+| `langgraph` | 多智能体流程编排 | • 用于构建有状态的、图结构的 LLM 应用（如多 Agent 协作、循环工作流）<br>• 基于有向无环图（DAG）建模步骤间依赖关系<br>• 是 LangChain 生态中较新的高级能力 |
+| `langserve` | 部署为 REST API | • 将一个 `Runnable`（如 Chain 或 Agent）快速部署为 FastAPI 服务<br>• 自动生成 OpenAPI 文档、支持流式响应<br>• 适合将 LangChain 应用产品化 |
+| `langsmith` | 开发与监控平台 | • 不是开源库，而是 [LangSmith](https://smith.langchain.com/) 平台的 SDK<br>• 用于：调试 Trace、评估 Prompt 效果、监控 Token 成本、A/B 测试等<br>• 需要注册账号并配置 API Key |
+
+## prompts
+
+prompts提示词分层：“角色模板” → “模板类型” → “提示值” → “消息”，每一层职责单一、可替换
+角色提示模板，组合ChatPromptTemplate（SystemMessagePromptTemplate系统提示词/HumanMessagePromptTemplate用户提示词/AIMessagePromptTemplate模型历史回复/MessagePlaceholder占位符动态插入历史对话）
+   ↓
+→ 提示模板类型（PromptTemplate文本提示模板，输出str / ChatPromptTemplate聊天消息提示模版，输出List）
+   ↓ .invoke()
+→ 提示值（PromptValue）
+   ↓ .to_string() 或 .to_messages()
+→ 最终输出：str（文本消息） 或 List[BaseMessage]（聊天消息列表）
+```python
+# 1. 构建角色模板（左）
+system = SystemMessagePromptTemplate.from_text("你是一个翻译专家")
+human = HumanMessagePromptTemplate.from_template("{text}")
+
+# 2. 组合成 ChatPromptTemplate（中）
+prompt = ChatPromptTemplate.from_messages([system, human])
+
+# 3. 渲染为 PromptValue（中→右）
+prompt_value = prompt.invoke({"text": "Hello world"})
+
+# 4. 输出为消息列表（右）
+messages = prompt_value.to_messages()  # [SystemMessage(...), HumanMessage(...)]
+
+# 示例一： partial
+chat_prompt = ChatPromptTemplate.from_messages([
+	("system", "你是聊天机器人，当前时间是:{now}"),
+	MessagePlaceholder("chat_history"),
+	HumanMessagePromptTemplate.from_template("请讲一个关于{subject}笑话")
+]).partial(new = datetime.now())// partialPrompt局部提示赋值
+chat_prompt_value = chat_prompt.invoke({
+	"chat_history": [
+		("human": "我叫小明"),
+		AIMessage("你好我是聊天机器人")
+	],
+	"subject": "程序员"
+})
+
+
+
+# 示例2 PipelinePromptTemplate：管道消息模板
+# 
+from langchain_core.prompts import PipelinePromptTemplate, PromptTemplate
+# =========================================
+# 步骤1: 定义各个独立的提示片段（管道节点）
+# =========================================
+# 片段A: 角色设定（固定内容，无变量）
+role_template = """你是一位专业的电商客服助手，语气友好、专业、简洁。"""
+role_prompt = PromptTemplate.from_template(role_template)
+
+# 片段B: 商品信息上下文（变量: product_name, price）
+context_template = """## 商品信息
+- 商品名称: {product_name}
+- 价格: {price}元
+- 库存状态: {stock_status}"""
+context_prompt = PromptTemplate.from_template(context_template)
+
+# 片段C: 用户问题与历史对话（变量: user_question, chat_history）
+user_template = """## 用户问题
+{chat_history}
+用户: {user_question}"""
+user_prompt = PromptTemplate.from_template(user_template)
+
+# 片段D: 输出格式要求（固定内容）
+format_template = """## 回复要求
+1. 先确认用户问题
+2. 基于商品信息给出准确回答
+3. 如果信息不足，礼貌告知并建议联系人工
+4. 以"祝您购物愉快！"结尾"""
+format_prompt = PromptTemplate.from_template(format_template)
+
+# ==========================================
+# 步骤2: 组装管道（关键！）
+# ==========================================
+# pipeline_prompts 是一个列表，每个元素是 (变量名, PromptTemplate) 元组
+# 执行顺序从上到下，前面步骤的输出可以作为后面步骤的输入变量
+pipeline = PipelinePromptTemplate(
+    final_prompt=PromptTemplate.from_template("""{role}
+{context}
+{user_input}
+{output_format}"""),
+    pipeline_prompts=[
+        ("role", role_prompt),           # 输出赋值给变量 "role"
+        ("context", context_prompt),     # 输出赋值给变量 "context"
+        ("user_input", user_prompt),     # 输出赋值给变量 "user_input"
+        ("output_format", format_prompt) # 输出赋值给变量 "output_format"
+    ]
+)
+
+# ==========================================
+# 步骤3: 调用管道
+# ==========================================
+result = pipeline.invoke({
+    "product_name": "无线蓝牙耳机 Pro",
+    "price": 299,
+    "stock_status": "有货",
+    "chat_history": "用户: 这个耳机防水吗？\n客服: 支持IPX4级防泼溅。\n",
+    "user_question": "那游泳的时候能戴吗？"
+})
+
+print(result.to_string())
+```
+
+## model/chatmodel/批处理/流式处理
+
+## 非结构化的自然语言对话，转化为 结构化的、可编程的消息流
+
+## 自定义回调处理器（Callback Handler）是实现对 LLM 应用全链路监控、日志记录、流式推送和性能分析的核心机制。继承自 BaseCallbackHandler
+
+## 记忆模式
+
+| 记忆类型 | 核心原理 | 优点 | 缺点 | 最佳场景 |
+| :--- | :--- | :--- | :--- | :--- |
+| 缓冲记忆 | 存储全部历史消息 | 零信息丢失 | 快速超出 Token 限制 | 短对话、调试 |
+| 缓冲窗口记忆 | 仅保留最近 K 轮对话 | 简单可控 | 早期重要信息被丢弃 | 多轮闲聊、客服 |
+| 令牌缓冲记忆 | 按 Token 数截断历史 | 精确控制成本 | 可能截断完整语义单元 | API 调用、成本敏感 |
+| 摘要总结记忆 | 将历史压缩为摘要 | 保留长期语义 | 压缩有损、延迟高 | 长文档分析、会议纪要 |
+| 摘要缓冲混合记忆 | 近期原文 + 远期摘要 | 兼顾精度与长度 | 实现复杂 | 长篇对话、小说创作 |
+| 实体记忆 | 提取并追踪关键实体 | 精准回忆人/事/物 | 依赖 NER 质量 | CRM、人物关系追踪 |
+| 向量存储库记忆 | 语义检索相关历史片段 | 无限容量、语义匹配 | 检索噪声、需外部数据库 | RAG、知识库问答 |
+| 知识图谱记忆 *(补充)* | 结构化三元组存储 | 关系推理、可解释 | 构建成本高 | 复杂关系网络、医疗诊断 |
+
+```python
+"""
+手写摘要缓冲混合记忆 - 完整演示你指定的8个核心要素
+不依赖 langchain.memory，纯 Python 实现，便于理解底层原理
+"""
+import tiktoken
+from typing import List, Dict, Tuple
+
+
+class CustomSummaryBufferMemory:
+    """
+    自定义摘要缓冲混合记忆，完整实现8个核心要素：
+    1. max_tokens      → 判断是否需要生成新摘要的阈值
+    2. summary         → 存储摘要信息
+    3. chat_histories  → 存储历史对话
+    4. get_num_tokens  → 计算文本 token 数
+    5. save_context    → 存储新的交流对话
+    6. get_buffer_string → 将历史对话转换成字符串
+    7. load_memory_variables → 加载记忆变量信息
+    8. summary_text    → 将旧摘要和新对话生成新摘要
+    """
+
+    # ==================== 要素1: max_tokens ====================
+    # 用于判断是否需要生成新的摘要
+    # 当 chat_histories 的总 token 数超过此值时，触发摘要压缩
+    def __init__(self, max_tokens: int = 200, model_name: str = "gpt-4o-mini"):
+        self.max_tokens = max_tokens          # 要素1
+        self.summary = ""                     # 要素2: 存储摘要的信息
+        self.chat_histories: List[Dict[str, str]] = []  # 要素3: 存储历史对话
+        self.encoding = tiktoken.encoding_for_model(model_name)
+
+    # ==================== 要素4: get_num_tokens ====================
+    # 计算传入文本的 token 数
+    def get_num_tokens(self, text: str) -> int:
+        """使用 tiktoken 精确计算 token 数量"""
+        if not text:
+            return 0
+        return len(self.encoding.encode(text))
+
+    # ==================== 要素6: get_buffer_string ====================
+    # 将历史对话转换成字符串
+    def get_buffer_string(self) -> str:
+        """将 chat_histories 列表转换为格式化的对话字符串"""
+        lines = []
+        for msg in self.chat_histories:
+            role = msg["role"]
+            content = msg["content"]
+            prefix = "Human" if role == "human" else "AI"
+            lines.append(f"{prefix}: {content}")
+        return "\n".join(lines)
+
+    # ==================== 要素8: summary_text ====================
+    # 将旧的摘要和传入的对话生成新摘要
+    # ⚠️ 生产环境应调用 LLM，此处用规则模拟以演示逻辑
+    def summary_text(self, old_summary: str, new_conversation: str) -> str:
+        """
+        将旧摘要 + 新对话 → 合并生成新摘要
+        实际项目中这里应该调用 llm.invoke() 让模型做真正的摘要
+        """
+        # --- 模拟 LLM 摘要行为（仅用于演示） ---
+        # 提取关键信息作为"伪摘要"
+        sentences = new_conversation.replace("\n", " ").split("。")
+        key_points = [s.strip() for s in sentences if len(s.strip()) > 5][:3]
+        new_summary_snippet = "；".join(key_points)
+
+        if old_summary:
+            return f"{old_summary} | 新增: {new_summary_snippet}"
+        return new_summary_snippet
+        # --- 真实 LLM 调用示例（取消注释即可使用）---
+        # prompt = f"""请将以下对话历史压缩为简洁摘要，保留关键事实和用户偏好。
+        # 已有摘要: {old_summary or '无'}
+        # 新对话:
+        # {new_conversation}
+        # 请输出更新后的摘要:"""
+        # response = llm.invoke(prompt)
+        # return response.content
+
+    # ==================== 要素5: save_context ====================
+    # 存储新的交流对话，并在超限时触发摘要
+    def save_context(self, human_input: str, ai_output: str) -> None:
+        """
+        保存一轮对话，并检查是否需要触发摘要压缩
+        这是整个记忆系统的核心调度方法
+        """
+        # Step 1: 追加新对话到历史记录 (要素3)
+        self.chat_histories.append({"role": "human", "content": human_input})
+        self.chat_histories.append({"role": "ai", "content": ai_output})
+
+        # Step 2: 计算当前历史记录的总 token 数 (要素4)
+        buffer_str = self.get_buffer_string()  # 要素6
+        current_tokens = self.get_num_tokens(buffer_str)
+
+        print(f"  📊 当前历史 token 数: {current_tokens}/{self.max_tokens}")
+
+        # Step 3: 判断是否需要生成新摘要 (要素1)
+        if current_tokens > self.max_tokens:
+            print(f"  ⚡ 超过 max_tokens({self.max_tokens})，触发摘要压缩...")
+
+            # 取出最早的一半对话进行摘要
+            split_point = len(self.chat_histories) // 2
+            to_summarize = self.chat_histories[:split_point]
+            to_keep = self.chat_histories[split_point:]
+
+            # 将待摘要部分转为字符串 (要素6)
+            conv_to_summarize = "\n".join(
+                f"{'Human' if m['role']=='human' else 'AI'}: {m['content']}"
+                for m in to_summarize
+            )
+
+            # 生成新摘要 (要素8)
+            self.summary = self.summary_text(self.summary, conv_to_summarize)
+
+            # 更新历史记录，只保留近期部分
+            self.chat_histories = to_keep
+
+            new_buffer = self.get_buffer_string()
+            new_tokens = self.get_num_tokens(new_buffer)
+            print(f"  ✅ 摘要完成! 剩余 token: {new_tokens}, 摘要长度: {len(self.summary)}字")
+
+    # ==================== 要素7: load_memory_variables ====================
+    # 加载记忆变量信息，供 Prompt 模板使用
+    def load_memory_variables(self) -> Dict[str, str]:
+        """
+        返回可直接注入 Prompt 的记忆变量
+        通常与 ChatPromptTemplate 中的 {history} 变量配合
+        """
+        buffer_str = self.get_buffer_string()  # 要素6
+
+        result = {}
+        if self.summary:
+            result["history"] = f"[之前的对话摘要]: {self.summary}\n\n[近期对话]:\n{buffer_str}"
+        else:
+            result["history"] = buffer_str
+
+        return result
+
+
+# =============================================
+# 🚀 运行演示
+# =============================================
+if __name__ == "__main__":
+    # 设置较小的 max_tokens 以便快速触发摘要
+    memory = CustomSummaryBufferMemory(max_tokens=80)
+
+    conversations = [
+        ("我叫张三，在北京做后端开发", "你好张三！北京的后端开发工作一定很有趣。"),
+        ("我养了一只叫豆豆的柯基犬", "柯基很可爱！豆豆这个名字也很萌。"),
+        ("最近在学习 LangChain 的记忆模块", "LangChain 的记忆模块是构建有状态应用的关键。"),
+        ("你觉得哪种记忆类型最实用？", "摘要缓冲混合记忆在大多数生产场景中是最平衡的选择。"),
+        ("为什么不是向量记忆？", "向量记忆适合海量知识检索，但普通多轮对话用摘要缓冲更轻量高效。"),
+    ]
+
+    for i, (human, ai) in enumerate(conversations, 1):
+        print(f"\n{'='*60}")
+        print(f"🔄 第 {i} 轮对话")
+        print(f"  Human: {human}")
+        print(f"  AI: {ai}")
+
+        # 要素5: 保存上下文
+        memory.save_context(human, ai)
+
+        # 要素7: 加载记忆变量查看当前状态
+        mem_vars = memory.load_memory_variables()
+        print(f"\n  📝 当前记忆内容预览:")
+        preview = mem_vars["history"][:200]
+        print(f"     {preview}{'...' if len(mem_vars['history'])>200 else ''}")
+
+    # 最终状态汇总
+    print(f"\n{'='*60}")
+    print(f"📋 最终状态:")
+    print(f"   摘要内容: {memory.summary}")
+    print(f"   剩余对话轮数: {len(memory.chat_histories)//2}")
+    print(f"   历史 token 数: {memory.get_num_tokens(memory.get_buffer_string())}")
+```
+
+1. 继承ABC就是抽象类
+2. BaseChatMemory input_kye, output_key

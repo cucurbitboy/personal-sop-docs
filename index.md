@@ -1,75 +1,27 @@
-# 个人 SOP 知识库
+# 个人知识库
 
-欢迎来到我的个人知识库。这里汇集了关于 AI Agent、Docker 运维、Java/Python 开发、NestJS 架构以及 macOS 效率工具的 SOP 文档。
+按主题查找笔记，需要回忆时进入[复习入口](./review/index.md)。新增内容先搜索已有笔记；暂时不确定归属时写入本地 `inbox/`。详见[记录规则](./README.md)。
 
-## 快速导航
+## AI 与开发
 
-<div class="features">
-  <div class="feature">
-    <h3>🤖 Agent</h3>
-    <p>Claude CLI, LangChain, 提示词工程</p>
-    <a href="/agent/claude-cli">进入专区 &rarr;</a>
-  </div>
-  <div class="feature">
-    <h3>🐳 Docker</h3>
-    <p>常用运维脚本, 容器化部署</p>
-    <a href="/docker/常用运维脚本">进入专区 &rarr;</a>
-  </div>
-  <div class="feature">
-    <h3>💻 NestJS</h3>
-    <p>后端架构, TypeORM, 数据库优化</p>
-    <a href="/nestjs/">进入专区 &rarr;</a>
-  </div>
-  <div class="feature">
-    <h3>🍎 macOS</h3>
-    <p>常用命令, 效率工具配置</p>
-    <a href="/macos/常见命令速查">进入专区 &rarr;</a>
-  </div>
-   <div class="feature">
-    <h3>☕ Java</h3>
-    <p>Java 实战经验与笔记</p>
-    <a href="/java/java实战">进入专区 &rarr;</a>
-  </div>
-   <div class="feature">
-    <h3>🐍 Python</h3>
-    <p>Python 学习与实战</p>
-    <a href="/python/python学习笔记">进入专区 &rarr;</a>
-  </div>
-</div>
+| 主题 | 内容 |
+| --- | --- |
+| [AI 与 Agent](./agent/index.md) | 模型、RAG、Agent 与开发工具实践 |
+| [JavaScript 与前端](./javascript/index.md) · [React](./react/index.md) · [CSS](./css/index.md) | 语言、组件与页面交互 |
+| [Java](./java/index.md) · [Python](./python/index.md) · [NestJS](./nestjs/index.md) | 语言与后端框架 |
+| [数据库](./database/index.md) | SQL、PostgreSQL、MySQL、MongoDB 与 Elasticsearch |
 
-<style>
-.features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
-  margin-top: 40px;
-}
+## 系统与运维
 
-.feature {
-  border: 1px solid var(--vp-c-bg-soft);
-  border-radius: 12px;
-  padding: 24px;
-  background-color: var(--vp-c-bg-soft);
-  transition: transform 0.2s;
-}
+| 主题 | 内容 |
+| --- | --- |
+| [Shell](./shell/index.md) | 脚本、命令、文本处理与自测 |
+| [Docker](./docker/index.md) · [Kubernetes](./kubernetes/index.md) | 容器、集群与服务运行 |
+| [Nginx](./nginx/index.md) | 配置、代理与 HTTPS |
+| [Ubuntu](./ubuntu/index.md) · [macOS](./macos/index.md) | 平台配置与环境差异 |
 
-.feature:hover {
-  transform: translateY(-5px);
-}
+## 工具与项目
 
-.feature h3 {
-  margin-top: 0;
-  margin-bottom: 10px;
-}
-
-.feature p {
-  margin-bottom: 15px;
-  color: var(--vp-c-text-2);
-}
-
-.feature a {
-  color: var(--vp-c-brand);
-  font-weight: 600;
-  text-decoration: none;
-}
-</style>
+- [开发工具](./tools/index.md)：测试、提交钩子、下载工具和博客部署。
+- [项目案例](./projects/index.md)：保留具体项目的环境、操作与阅读记录。
+- [复习入口](./review/index.md)：从问题出发，回到对应主题查看解释。

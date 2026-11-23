@@ -1,115 +1,84 @@
 import { defineConfig } from 'vitepress'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const base = '/podcast/'
+const topics: Record<string, string> = {
+  agent: 'AI 与 Agent', javascript: 'JavaScript 与前端', react: 'React', css: 'CSS',
+  java: 'Java', python: 'Python', nestjs: 'NestJS', database: '数据库',
+  shell: 'Shell', docker: 'Docker', kubernetes: 'Kubernetes', nginx: 'Nginx',
+  ubuntu: 'Ubuntu', macos: 'macOS', tools: '开发工具', projects: '项目案例',
+}
+const labels: Record<string, string> = {
+  ...topics, notes: '专题笔记', java_online: 'Java 课程', mysql: 'MySQL', postgresql: 'PostgreSQL',
+  OOP: '面向对象基础', Encapsulation: '封装', Inheritance: '继承', Generics: '泛型',
+  Reflection: '反射', DesignPatterns: '设计模式', 'Spring-IOC': 'Spring IOC',
+  'Spring-JDBC': 'Spring JDBC', SpringAOP: 'Spring AOP', 'personal-site': '个人站点',
+  iflytek: 'iFlytek', 'spirit-fox': 'Spirit Fox', terminology: '术语库',
+  south: 'South', 'ai-course-generator': 'AI Course Generator',
+}
+function title(file: string) {
+  const text = fs.readFileSync(file, 'utf8')
+  return text.match(/^#\s+(.+)$/m)?.[1].trim() || path.basename(file, '.md')
+}
+function route(rel: string) {
+  return '/' + rel.replace(/\.md$/, '').replace(/(^|\/)index$/, '$1')
+}
+// 新笔记按目录自动进入侧栏；附件、示例源码和嵌套站点不进入博客导航。
+function entries(rel: string): any[] {
+  return fs.readdirSync(path.join(docsRoot, rel), { withFileTypes: true })
+    .filter(d => !d.name.startsWith('.') && !d.name.endsWith('_files') && !['demo', 'resume-site', 'skill'].includes(d.name))
+    .sort((a, b) => {
+      const rank = (n: string) => n === 'index.md' ? 0 : n === 'README.md' ? 1 : 2
+      return rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, 'zh-CN', { numeric: true })
+    })
+    .flatMap(d => {
+      const child = `${rel}/${d.name}`
+      if (d.isDirectory()) {
+        const items = entries(child)
+        return items.length ? [{ text: labels[d.name] || d.name, collapsed: true, items }] : []
+      }
+      return d.name.endsWith('.md') ? [{ text: title(path.join(docsRoot, child)), link: route(child) }] : []
+    })
+}
+const sidebar = Object.fromEntries(Object.entries(topics).map(([dir, text]) => [
+  `/${dir}/`, [{ text, items: entries(dir) }],
+]))
 
 export default defineConfig({
-  title: "Personal SOP Docs",
-  description: "我的个人SOP知识库与技术笔记",
-  
-  // 部署到 GitHub Pages 需要设置 base
-  // 假设仓库名为 personal-sop-docs，如果使用自定义域名或根目录部署，请移除此行
-  base: '/personal-sop-docs/',
-
+  title: '个人知识库',
+  description: '按主题沉淀理解、操作经验与复习要点',
+  base,
+  // 暂存、维护记录与示例工程不发布，也不进入本地搜索。
+  srcExclude: ['inbox/**', '.planning/**', '**/java/java_online/demo/**', '**/resume-site/**', '**/.ipynb_checkpoints/**', 'node_modules/**', '.pnpm-store/**'],
+  ignoreDeadLinks: false,
   themeConfig: {
-    // 启用本地搜索
-    search: {
-      provider: 'local'
-    },
-
+    search: { provider: 'local' },
     nav: [
-      { text: '首页', link: '/' },
-      { text: 'Agent', link: '/agent/claude-cli' },
-      { text: 'Docker', link: '/docker/常用运维脚本' },
-      { text: 'Java', link: '/java/java实战' },
-      { text: 'macOS', link: '/macos/常见命令速查' },
-      { text: 'NestJS', link: '/nestjs/' },
-      { text: 'Python', link: '/python/python学习笔记' },
+      { text: '知识导航', link: '/' },
+      { text: '复习', link: '/review/' },
+      { text: 'AI', link: '/agent/' },
+      { text: '开发', items: ['javascript', 'react', 'css', 'java', 'python', 'nestjs', 'database'].map(dir => ({ text: topics[dir], link: `/${dir}/` })) },
+      { text: '系统与运维', items: ['shell', 'docker', 'kubernetes', 'nginx', 'ubuntu', 'macos'].map(dir => ({ text: topics[dir], link: `/${dir}/` })) },
+      { text: '工具', link: '/tools/' },
+      { text: '项目', link: '/projects/' },
+      { text: '记录规则', link: '/README' },
     ],
-
-    sidebar: {
-      '/agent/': [
-        {
-          text: 'Agent',
-          items: [
-            { text: 'Claude CLI', link: '/agent/claude-cli' },
-            { text: 'LangChain', link: '/agent/langchain' },
-            { text: '降AI率提示词', link: '/agent/降AI率提示词' }
-          ]
-        }
-      ],
-      '/docker/': [
-        {
-          text: 'Docker',
-          items: [
-            { text: '常用运维脚本', link: '/docker/常用运维脚本' }
-          ]
-        }
-      ],
-      '/iflytek/': [
-        {
-          text: 'iFlytek',
-          items: [
-            { text: '医疗架构思考', link: '/iflytek/医疗架构-思考' }
-          ]
-        }
-      ],
-      '/java/': [
-        {
-          text: 'Java',
-          items: [
-            { text: 'Java实战', link: '/java/java实战' }
-          ]
-        }
-      ],
-      '/macos/': [
-        {
-          text: 'macOS',
-          items: [
-            { text: '常见命令速查', link: '/macos/常见命令速查' },
-            { text: 'yt-dlp音视频下载器', link: '/macos/yt-dlp音视频下载器' }
-          ]
-        }
-      ],
-      '/nestjs/': [
-        {
-          text: 'NestJS',
-          items: [
-            { text: '概览', link: '/nestjs/' },
-            {
-              text: '笔记详情',
-              collapsed: false,
-              items: [
-                { text: 'NestJS专题', link: '/nestjs/notes/nestjs专题' },
-                { text: '依赖注入', link: '/nestjs/notes/依赖注入' },
-                { text: 'TypeORM快速入门', link: '/nestjs/notes/TypeORM快速入门' },
-                { text: 'SQL语法知识点', link: '/nestjs/notes/SQL语法知识点整理' },
-                { text: 'Elasticsearch', link: '/nestjs/notes/Elasticsearch' },
-                { text: 'MongoDB常用API', link: '/nestjs/notes/mongodb常用api' },
-                { text: 'JSONB专题', link: '/nestjs/notes/JSONB专题' },
-                { text: '索引专题', link: '/nestjs/notes/索引专题' },
-                { text: '约束与外键', link: '/nestjs/notes/约束与外键专题' },
-                { text: '触发器', link: '/nestjs/notes/触发器专题' }
-              ]
-            }
-          ]
-        }
-      ],
-      '/python/': [
-        {
-          text: 'Python',
-          items: [
-            { text: 'Python学习笔记', link: '/python/python学习笔记' },
-            { text: 'Python实战笔记', link: '/python/python实战笔记' }
-          ]
-        }
-      ]
-    },
-
-    socialLinks: [
-      // { icon: 'github', link: 'https://gitee.com/your-username/repo' }
-    ],
-
-    footer: {
-      message: 'Released under the MIT License.',
-      copyright: 'Copyright © 2026'
+    sidebar,
+    footer: { message: 'Released under the MIT License.', copyright: 'Copyright © 2026' },
+  },
+  // 旧文章地址只生成跳转页，不重复维护 Markdown 正文，也不污染搜索索引。
+  async buildEnd(config) {
+    const redirects: Record<string, string> = JSON.parse(fs.readFileSync(path.join(docsRoot, '.vitepress/redirects.json'), 'utf8'))
+    for (const [from, to] of Object.entries(redirects)) {
+      const destination = base + encodeURI(to.replace(/(^|\/)index$/, '$1')) + (to.endsWith('/index') ? '' : '.html')
+      const escaped = destination.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+      const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${escaped}"><title>笔记已迁移</title><p>笔记已迁移到<a href="${escaped}">新地址</a>。</p><script>location.replace(${JSON.stringify(destination)} + location.search + location.hash)</script></html>`
+      const output = path.join(config.outDir, from + '.html')
+      fs.mkdirSync(path.dirname(output), { recursive: true })
+      fs.writeFileSync(output, html)
     }
-  }
+  },
 })

@@ -20,7 +20,8 @@
 ## 项目背景
 
 ### Python FastAPI 项目结构
-```
+
+```text
 backend/
 ├── main.py                # 路由定义 + 应用启动
 ├── models.py              # Pydantic 数据模型
@@ -30,6 +31,7 @@ backend/
 ```
 
 ### 核心依赖
+
 ```txt
 fastapi==0.104.1          # Web 框架
 uvicorn[standard]==0.24.0 # ASGI 服务器
@@ -45,6 +47,7 @@ python-dotenv==1.0.0      # 环境变量管理
 ### 1. Web 框架: FastAPI vs Spring MVC
 
 #### Python FastAPI
+
 ```python
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -82,6 +85,7 @@ async def generate_outline(request: GenerateOutlineRequest):
 - ✅ 原生异步支持 (`async/await`)
 
 #### Java Spring MVC 等价实现
+
 ```java
 @RestController
 @RequestMapping("/api")
@@ -152,6 +156,7 @@ public class OpenApiConfig {
 ### 2. 数据模型: Pydantic vs Bean Validation + Lombok
 
 #### Python Pydantic
+
 ```python
 from pydantic import BaseModel, Field
 from typing import List, Optional
@@ -194,6 +199,7 @@ print(outline.modules[0].title)    # 类型提示完美
 - ✅ **描述即文档**: `description` 直接出现在 API 文档
 
 #### Java 等价实现
+
 ```java
 @Data
 @NoArgsConstructor
@@ -270,6 +276,7 @@ CourseOutline outline = mapper.convertValue(result, CourseOutline.class);
 ### 3. HTTP 客户端: httpx vs RestTemplate/WebClient
 
 #### Python httpx (异步)
+
 ```python
 import httpx
 from typing import Dict, Any
@@ -313,6 +320,7 @@ class WorkflowClient:
 - ✅ 超时、重试等配置简单
 
 #### Java RestTemplate (同步)
+
 ```java
 @Service
 public class WorkflowClient {
@@ -359,6 +367,7 @@ public class WorkflowClient {
 ```
 
 #### Java WebClient (异步 - Spring WebFlux)
+
 ```java
 @Service
 public class WorkflowClient {
@@ -408,6 +417,7 @@ public class WorkflowClient {
 ### 4. 配置管理: python-dotenv vs Spring Environment
 
 #### Python dotenv
+
 ```python
 # .env 文件
 XINGCHEN_API_KEY=sk_xxx
@@ -450,6 +460,7 @@ config = Config()
 - ✅ 支持类型转换 (`int()`, `split()`)
 
 #### Java Spring Boot
+
 ```yaml
 # application.yml
 xingchen:
@@ -538,6 +549,7 @@ public class XingchenProperties {
 ### 1. 装饰器 (Decorators) vs 注解 (Annotations)
 
 #### Python 装饰器
+
 ```python
 from contextlib import asynccontextmanager
 
@@ -578,6 +590,7 @@ async def process_data(data):
 ```
 
 #### Java 注解
+
 ```java
 @Component
 @Slf4j
@@ -643,6 +656,7 @@ public void processData(String data) {}
 ### 2. 上下文管理器 (Context Manager) vs try-with-resources
 
 #### Python 上下文管理器
+
 ```python
 # 自动资源管理
 async with httpx.AsyncClient(timeout=300.0) as client:
@@ -667,6 +681,7 @@ with DatabaseConnection() as conn:
 ```
 
 #### Java try-with-resources
+
 ```java
 // 实现 AutoCloseable 接口
 try (HttpClient client = HttpClient.newHttpClient()) {
@@ -709,6 +724,7 @@ try (DatabaseConnection dbConn = new DatabaseConnection()) {
 ### 3. 类型提示 (Type Hints) vs 泛型 (Generics)
 
 #### Python 类型提示 (可选)
+
 ```python
 from typing import List, Dict, Optional, Union, Any
 
@@ -748,6 +764,7 @@ box = Box[int](42)  # 类型提示,但运行时不强制
 - ❌ 默认不做运行时类型检查
 
 #### Java 泛型 (强制)
+
 ```java
 // 泛型方法
 public <T> List<T> processData(
@@ -806,6 +823,7 @@ Box<Integer> box = new Box<>(42);  // 编译时强制类型安全
 ### 4. 字典解包 vs Builder 模式
 
 #### Python 字典解包
+
 ```python
 # 字典转对象
 data = {
@@ -835,6 +853,7 @@ final_config = {**default_config, **user_config}  # {"timeout": 60, "retry": 3}
 ```
 
 #### Java Builder 模式
+
 ```java
 // 手动映射
 Map<String, Object> data = getDataFromAPI();
@@ -867,7 +886,8 @@ CourseModule module = CourseModule.builder()
 ## 项目结构对比
 
 ### Python FastAPI (扁平化)
-```
+
+```text
 backend/
 ├── main.py               # 80 行
 │   ├── 路由定义
@@ -884,7 +904,8 @@ backend/
 ```
 
 ### Java Spring MVC (分层化)
-```
+
+```text
 src/main/java/com/example/
 ├── controller/              # ~150 行
 │   └── CourseController.java
@@ -937,6 +958,7 @@ pom.xml                      # ~120 行
 ### 异步处理对比
 
 #### Python async/await
+
 ```python
 # 并发调用多个 API
 async def fetch_all_data():
@@ -962,6 +984,7 @@ async def get_combined_data():
 - ❌ CPU 密集型任务需要多进程
 
 #### Java CompletableFuture
+
 ```java
 // 并发调用多个 API
 public CompletableFuture<List<Map<String, Object>>> fetchAllData() {
@@ -1001,6 +1024,7 @@ public CompletableFuture<Map<String, Object>> getCombinedData() {
 - ❌ 线程开销大
 
 #### Java WebFlux (响应式)
+
 ```java
 public Mono<List<Map<String, Object>>> fetchAllData() {
     Mono<Map> task1 = webClient.get()
@@ -1050,6 +1074,7 @@ public Mono<Map<String, Object>> getCombinedData() {
 ### 1. 自动文档生成
 
 #### Python FastAPI
+
 - **内置 Swagger UI**: 访问 `/docs` 即可
 - **ReDoc**: 访问 `/redoc`
 - **零配置**: 自动从 Pydantic 模型生成
@@ -1068,6 +1093,7 @@ async def generate_outline(request: GenerateOutlineRequest):
 👆 上述代码自动生成交互式 API 文档
 
 #### Java Spring Boot
+
 - **需要 SpringDoc 依赖**
 ```xml
 <dependency>
@@ -1118,6 +1144,7 @@ public ResponseEntity<ApiResponse> generateOutline(
 ### 3. 依赖管理
 
 #### Python
+
 ```bash
 # 安装依赖
 pip install -r requirements.txt
@@ -1132,6 +1159,7 @@ source venv/bin/activate
 ```
 
 #### Java
+
 ```bash
 # Maven 安装依赖
 mvn install
@@ -1237,4 +1265,3 @@ mvn install
 - 🏢 **企业级应用**: 选 Java Spring Boot
 - ⚡ **极高并发**: 考虑 Python FastAPI 或 Spring WebFlux
 - 🎓 **学习路径**: FastAPI → Spring MVC → Spring WebFlux
-
