@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Spirit Fox 的 WSL2 开发环境
 
 ```bash

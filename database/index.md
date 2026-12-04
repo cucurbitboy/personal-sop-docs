@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 数据库
 
 - [Elasticsearch 概念与安装](./Elasticsearch.md)

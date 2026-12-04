@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Playwright 自动化测试
 
 ## 快速开始

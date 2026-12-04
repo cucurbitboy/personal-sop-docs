@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # AI 开发中的角色演进
 
 1. 范式的演进必然带来角色的重新定义。作为开发者，你不是被 AI 替代，而是在经历一场职能升级——从执行者，到指挥者，再到编排者  Implementer → Conductor → Orchestrator

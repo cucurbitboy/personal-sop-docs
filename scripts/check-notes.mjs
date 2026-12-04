@@ -2,6 +2,7 @@ import { createMarkdownRenderer } from 'vitepress'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isDate, parseLifeEntries } from './life-entries.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const md = await createMarkdownRenderer(root)
@@ -23,6 +24,7 @@ function checkUrl(file, url) {
   linkCount++
   const target = path.resolve(decoded.startsWith('/') ? root : path.dirname(file), decoded.replace(/^\//, ''))
   const candidates = [target, target + '.md', target + '.html', path.join(target, 'index.md')]
+  if (decoded.startsWith('/')) candidates.push(path.join(root, 'public', decoded.slice(1)))
   if (!candidates.some(p => fs.existsSync(p))) fail(file, `不存在的相对链接或附件：${url}`)
   if (!file.includes(`${path.sep}inbox${path.sep}`) && target.startsWith(path.join(root, 'inbox') + path.sep)) fail(file, '正式页面不能链接到未发布的 inbox')
 }
@@ -36,7 +38,16 @@ function links(file, tokens) {
 const notes = files(root)
 for (const file of notes) {
   const text = fs.readFileSync(file, 'utf8')
-  const tokens = md.parse(text, {})
+  const metadata = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1] || ''
+  for (const match of metadata.matchAll(/^(created|firstRecorded):\s*(.+)$/gm)) {
+    if (!isDate(match[2].trim().replace(/^['"]|['"]$/g, ''))) fail(file, `${match[1]} 应为有效的 YYYY-MM-DD 日期`)
+  }
+  if (path.relative(root, file) === 'life/拾光.md') {
+    try { parseLifeEntries(text, md) } catch (error) { fail(file, error.message) }
+  }
+  // VitePress page metadata is not Markdown body content.
+  const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '')
+  const tokens = md.parse(body, {})
   // inbox deliberately permits unstructured capture; only check its links.
   if (!file.includes(`${path.sep}inbox${path.sep}`)) {
     const headings = tokens.filter(t => t.type === 'heading_open').map(t => Number(t.tag.slice(1)))

@@ -52,13 +52,34 @@ export default defineConfig({
   description: '按主题沉淀理解、操作经验与复习要点',
   base,
   // 暂存、维护记录与示例工程不发布，也不进入本地搜索。
-  srcExclude: ['inbox/**', '.planning/**', '**/java/java_online/demo/**', '**/resume-site/**', '**/.ipynb_checkpoints/**', 'node_modules/**', '.pnpm-store/**'],
+  srcExclude: ['inbox/**', 'life/拾光.md', '.planning/**', '**/java/java_online/demo/**', '**/resume-site/**', '**/.ipynb_checkpoints/**', 'node_modules/**', '.pnpm-store/**'],
   ignoreDeadLinks: false,
   themeConfig: {
-    search: { provider: 'local' },
+    search: {
+      provider: 'local',
+      options: {
+        translations: {
+          button: { buttonText: '搜索笔记', buttonAriaLabel: '搜索笔记' },
+          modal: {
+            noResultsText: '没有找到相关笔记',
+            resetButtonTitle: '清除搜索',
+            displayDetails: '显示详情',
+            footer: { selectText: '选择', navigateText: '切换', closeText: '关闭' },
+          },
+        },
+      },
+    },
+    outline: { label: '本页目录' },
+    sidebarMenuLabel: '主题目录',
+    returnToTopLabel: '返回顶部',
+    darkModeSwitchLabel: '外观',
+    lightModeSwitchTitle: '切换浅色模式',
+    darkModeSwitchTitle: '切换深色模式',
+    docFooter: { prev: '上一篇', next: '下一篇' },
     nav: [
       { text: '知识导航', link: '/' },
       { text: '复习', link: '/review/' },
+      { text: '生活拾光', link: '/life/' },
       { text: 'AI', link: '/agent/' },
       { text: '开发', items: ['javascript', 'react', 'css', 'java', 'python', 'nestjs', 'database'].map(dir => ({ text: topics[dir], link: `/${dir}/` })) },
       { text: '系统与运维', items: ['shell', 'docker', 'kubernetes', 'nginx', 'ubuntu', 'macos'].map(dir => ({ text: topics[dir], link: `/${dir}/` })) },

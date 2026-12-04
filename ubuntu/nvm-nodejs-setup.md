@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # NVM 与 Node.js 环境配置
 
 Node.js 开发环境配置指南，使用 nvm 管理多版本 Node.js。

@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # iFlytek
 
 - [Care Skill 工具](./Care-Skill工具.md)

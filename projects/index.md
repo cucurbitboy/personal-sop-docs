@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 项目案例
 
 - [AI Course Generator](./ai-course-generator/index.md)

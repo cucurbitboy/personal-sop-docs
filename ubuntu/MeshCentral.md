@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # MeshCentral 部署记录
 
 ```bash

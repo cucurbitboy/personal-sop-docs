@@ -1,5 +1,11 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # AI 与 Agent
 
+- [第一章：机器学习与深度学习入门笔记](./01-机器学习与深度学习入门笔记.md)
+- [第二章：大模型与 Transformer 入门笔记](./02-大模型与Transformer入门笔记.md)
 - [AI 开发中的角色演进](./AI开发角色演进.md)
 - [Claude 技能实践](./Claude技能实践.md)
 - [Harness 与 AI 工程范式](./Harness.md)

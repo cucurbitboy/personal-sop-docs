@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 注解配置：@Component / @Service / @Resource / @Autowired
 
 ## 1. 这个知识点是什么

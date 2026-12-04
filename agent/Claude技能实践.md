@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Claude 技能实践
 
 1.  /Users/qinchuan/Documents/person/other/ai-native-zhenGrowSysytem项目中使用gstack(https://github.com/garrytan/gstack.git)

@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 访问修饰符：private / 默认 / protected / public
 
 ## 1. 这个知识点是什么

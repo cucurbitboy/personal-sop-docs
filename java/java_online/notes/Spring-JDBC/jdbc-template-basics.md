@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Spring JDBC 基础与 JdbcTemplate 使用
 
 ## 1. 这个知识点是什么

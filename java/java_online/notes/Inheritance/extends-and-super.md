@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 继承（extends）与 super 关键字
 
 ## 1. 这个知识点是什么

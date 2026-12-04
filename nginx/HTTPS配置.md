@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Nginx HTTPS 配置完整指南
 
 ## 完整的 HTTPS 配置

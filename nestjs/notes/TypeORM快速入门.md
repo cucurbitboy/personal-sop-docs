@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-02-12
+---
+
 # MySQL TypeORM 快速入门指南
 
 ## 核心概念

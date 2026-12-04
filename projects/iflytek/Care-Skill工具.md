@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Care Skill 工具
 
 ```zsh

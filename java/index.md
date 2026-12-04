@@ -1,4 +1,14 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Java
+
+- [Java 常用 API 速查（含 Web 开发）](./常用API速查.md)
+- [Java 常用 API 与 IO 示例笔记](./常用API与IO示例笔记.md)
+- [Java 线程与异常：概念、代码与输出](./线程与异常.md)
+- [Java 泛型详解：类、方法、接口与通配符](./泛型详解与示例.md)
+- [Java Stream 与 IO 流：常用操作和示例](./Stream与IO流.md)
 
 - [工厂方法模式 (Factory Method Pattern)](./java_online/notes/DesignPatterns/01-工厂方法模式.md)
 - [单例模式 (Singleton Pattern)](./java_online/notes/DesignPatterns/03-单例模式.md)

@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-02-12
+---
+
 # macOS 上的 Java 与 Maven 环境
 
 ## 环境说明

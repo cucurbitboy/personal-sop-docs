@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 依赖注入：基于 Setter 与 ref 的 XML 配置
 
 ## 1. 这个知识点是什么

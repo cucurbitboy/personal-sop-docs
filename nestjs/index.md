@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-02-12
+---
+
 # NestJS
 
 - [MySQL TypeORM 快速入门指南](./notes/TypeORM快速入门.md)

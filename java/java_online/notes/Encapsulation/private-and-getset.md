@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 封装：private + getter/setter
 
 ## 1. 这个知识点是什么

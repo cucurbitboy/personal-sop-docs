@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # PostgreSQL
 
 - [JSONB 专题（PostgreSQL 深度）](./JSONB专题.md)

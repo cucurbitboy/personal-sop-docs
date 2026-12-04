@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # LangChain 环境
 
 ## 安装langchain环境

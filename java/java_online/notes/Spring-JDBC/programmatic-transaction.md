@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 编程式事务（Programmatic Transaction）
 
 ## 1. 这个知识点是什么

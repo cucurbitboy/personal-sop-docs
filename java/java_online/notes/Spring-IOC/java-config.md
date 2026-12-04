@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Java Config：用 Java 代码替代 XML
 
 ## 1. 这个知识点是什么

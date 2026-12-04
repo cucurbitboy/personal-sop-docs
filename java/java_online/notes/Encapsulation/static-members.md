@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 静态成员（static 属性与 static 方法）
 
 ## 1. 这个知识点是什么

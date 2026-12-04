@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-02-12
+---
+
 # yt-dlp 音视频下载器速查笔记
 
 [yt-dlp 官网 GitHub](https://github.com/yt-dlp/yt-dlp)

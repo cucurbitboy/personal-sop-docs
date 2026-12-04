@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-06-21
+---
+
 # Python FastAPI vs Java Spring MVC 深度对比
 
 > 基于 AI-Course-Generator 项目后端实战总结  

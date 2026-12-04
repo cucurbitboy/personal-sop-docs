@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # JoinPoint 与 ProceedingJoinPoint
 
 ## 1. 这个知识点是什么

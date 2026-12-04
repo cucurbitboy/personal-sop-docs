@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 个人站点
 
 - [qinhuansky.com Nginx 部署指南](./Nginx部署指南.md)

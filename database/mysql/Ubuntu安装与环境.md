@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Ubuntu 上的 MySQL 环境
 
 ## 系统认识

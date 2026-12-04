@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 注解开发 Spring AOP
 
 ## 1. 这个知识点是什么

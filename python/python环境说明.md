@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 本机 Python 环境记录
 
 本MacBook5上的python环境说明（关于pyenv / venv / conda / uv）

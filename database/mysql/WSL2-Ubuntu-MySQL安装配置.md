@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # WSL2 + Ubuntu + MySQL 完整安装配置指南
 
 > 平台：Windows 10 / Windows Server  

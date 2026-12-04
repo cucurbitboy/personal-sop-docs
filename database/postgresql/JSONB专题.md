@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-02-12
+---
+
 # JSONB 专题（PostgreSQL 深度）
 
 ## 项目中的 JSONB 使用

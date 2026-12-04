@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Conda 与 Jupyter Notebook
 
 一句话conda 是一个包管理器和环境管理器，用于安装和管理多个版本的软件包和依赖项，同时创建和管理不同的环境。

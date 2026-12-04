@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-03-04
+---
+
 # Tailwind CSS 与样式组织
 
 Tailwind 的核心哲学是：不复用 class，复用样式

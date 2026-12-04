@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-02-12
+---
+
 # Python 学习笔记
 
 ## 学习文档[阮一峰文档](https://liaoxuefeng.com/books/python/history/index.html)

@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # MySQL
 
 - [Ubuntu 上的 MySQL 环境](./Ubuntu安装与环境.md)

@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Kubernetes
 
 - [Kubernetes 前端部署与运维](./前端部署与运维.md)

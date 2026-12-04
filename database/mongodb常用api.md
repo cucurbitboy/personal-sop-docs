@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-02-12
+---
+
 # MongoDB 常用 API 整理
 
 docker run -d \

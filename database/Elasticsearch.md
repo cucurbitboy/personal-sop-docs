@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-02-12
+---
+
 # Elasticsearch 概念与安装
 
 [概念](https://www.cnblogs.com/buchizicai/p/17093719.html)

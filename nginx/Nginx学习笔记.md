@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Nginx 学习笔记
 
 ## 一、Nginx 简介

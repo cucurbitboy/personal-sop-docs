@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-02-12
+---
+
 # SQL语法知识点整理（基于 PostgreSQL）
 
 > 本文基于 `database_schema.sql` 中的实际用法，围绕 PostgreSQL 常见 DDL/DML、约束、索引、JSONB、触发器等语法进行速查与示例总结。

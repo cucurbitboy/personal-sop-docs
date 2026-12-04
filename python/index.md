@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Python
 
 - [Conda 与 Jupyter Notebook](./conda与Jupyter%20Notebook.md)

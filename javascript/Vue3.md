@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Vue 3 学习资源
 
 - defineComponent的props类型：如果接口里有可选属性，模板里用的时候会报错。最后改成用PropType显式声明，或者直接用withDefaults

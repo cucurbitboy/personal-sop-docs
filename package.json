@@ -8,7 +8,10 @@
     "docs:build": "vitepress build",
     "docs:preview": "vitepress preview",
     "docs:deploy": "sh deploy.sh",
-    "docs:check": "node scripts/check-notes.mjs"
+    "docs:check": "node scripts/check-notes.mjs",
+    "note:new": "node scripts/new-note.mjs",
+    "note:dates": "node scripts/backfill-note-dates.mjs",
+    "test:life": "node --test scripts/life-entries.test.mjs"
   },
   "keywords": [],
   "author": "",

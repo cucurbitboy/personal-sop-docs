@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Harness 与 AI 工程范式
 
 ## 范式演进

@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-02-26
+---
+
 # RAG 与 GraphRAG
 
 1. token 一个token约等于4个英文字符

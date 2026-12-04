@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Object 类的 equals 与 toString 重写
 
 ## 1. 这个知识点是什么

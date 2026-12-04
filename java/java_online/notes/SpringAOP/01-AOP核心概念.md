@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Spring AOP 核心概念
 
 ## 1. 这个知识点是什么

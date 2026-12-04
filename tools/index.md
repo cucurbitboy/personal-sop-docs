@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # 开发工具
 
 - [Husky 提交钩子](./Husky提交钩子.md)

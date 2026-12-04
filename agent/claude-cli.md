@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-02-12
+---
+
 # Claude Code 使用笔记
 
 [速查手册](https://mp.weixin.qq.com/s/KXtVEn08HOe8k2zktAqJ0w)

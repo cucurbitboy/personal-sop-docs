@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Spring 与 JUnit 4 整合：单元测试自动启动 IOC 容器
 
 ## 1. 这个知识点是什么

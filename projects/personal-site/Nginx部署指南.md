@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # qinhuansky.com Nginx 部署指南
 
 ## 前置准备

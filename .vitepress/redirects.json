@@ -1,4 +1,5 @@
 {
+  "agent/01-机器学习三种学习方式": "agent/01-机器学习与深度学习入门笔记",
   "WSL2_Ubuntu_MySQL_Setup_Guide": "database/mysql/WSL2-Ubuntu-MySQL安装配置",
   "docker/WSL2_Ubuntu_MySQL_Setup_Guide": "database/mysql/WSL2-Ubuntu-MySQL安装配置",
   "docker/WSL2": "projects/spirit-fox/WSL2开发环境",

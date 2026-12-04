@@ -1,3 +1,7 @@
+---
+firstRecorded: 2026-11-23
+---
+
 # Husky 提交钩子
 
 ## Husky 是什么，解决什么问题？
